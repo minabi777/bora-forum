@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bora}
+      POSTGRES_USER: ${POSTGRES_USER:-bora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      FRONTEND_PORT: ${FRONTEND_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import os, urllib.request; urllib.request.urlopen('http://localhost:'+os.environ.get('PORT','8000')+'/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    expose:
+      - '${PORT:-8000}'
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_PORT: ${PORT:-8000}
+      NGINX_ENVSUBST_FILTER: BACKEND_PORT
+    ports:
+      - '127.0.0.1:${FRONTEND_PORT:-8080}:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  postgres_data:
