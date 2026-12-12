@@ -71,8 +71,7 @@ bora-forum/
 ├── docker-compose.yml
 ├── .env.example
 ├── init_env.py
-├── CHECKLIST.md
-└── VERIFICATION.md
+└── README.md
 ```
 
 Девять прикладных таблиц: `users` (id, login, password_hash, created_at, role_id), `roles`, `permissions`, `role_permissions`, `topics`, `messages`, `categories`, `announcements`, `moderation_events`. Alembic дополнительно создаёт техническую таблицу `alembic_version`. Восемь исходных категорий добавляются миграцией, далее администратор управляет ими через API. Удалять можно только пустые категории.
